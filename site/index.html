@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1030">
+<title>הסוכן שלי</title>
+<style>
+  /* Spacing uses multiples of 8px throughout */
+  :root {
+    color-scheme: dark;
+    --navy: #0a1030;
+    --purple: #35155f;
+    --ink: #f6f5ff;
+    --soft: #d5d3ee;
+    --accent: #c3a6ff;
+    --edge: rgba(195, 166, 255, .24);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  body {
+    min-height: 100vh;
+    background: var(--navy);
+    color: var(--ink);
+    font: 1rem/1.6 -apple-system, "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", Arial, system-ui, sans-serif;
+  }
+
+  /* Fixed layer, so the background stays put while scrolling */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(155deg, var(--navy) 10%, #1b1550 60%, var(--purple));
+  }
+  .sky i {
+    position: absolute;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 50%;
+    filter: blur(96px);
+    opacity: .2;
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+  .sky i:nth-child(1) { top: -12rem; right: -8rem; background: #6a3df0; }
+  .sky i:nth-child(2) { bottom: -12rem; left: -8rem; background: #1673c9; animation-duration: 52s; }
+
+  .page { max-width: 960px; margin: 0 auto; padding: 48px 24px 64px; }
+  section { margin-top: 48px; }
+
+  /* Hero */
+  header { text-align: center; }
+  .avatar {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    border: 1px solid var(--edge);
+    background: radial-gradient(circle at 50% 25%, #5a48c8, #1a1650 75%);
+    box-shadow: 0 0 32px rgba(150, 110, 255, .32);
+  }
+  .avatar svg { display: block; width: 100%; height: 100%; }
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  h1 span {
+    background: linear-gradient(to left, #6fe3ff, #c3a6ff 55%, #ff9fd2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .who { margin-top: 8px; font-size: 1.125rem; color: var(--soft); }
+
+  /* Cards */
+  .card {
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(4, 4, 28, .24);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  h2 { font-size: 1.5rem; line-height: 1.35; }
+
+  .about { max-width: 680px; margin-inline: auto; padding: 32px; }
+  .about p { margin-top: 16px; font-size: 1.05rem; line-height: 1.7; }
+
+  .tools-title { text-align: center; }
+  .tools {
+    list-style: none;
+    padding: 0;
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .tools li {
+    padding: 24px;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .tools svg { display: block; width: 24px; height: 24px; margin-bottom: 16px; color: var(--accent); }
+  h3 { font-size: 1.125rem; line-height: 1.4; }
+  .tools p { margin-top: 8px; font-size: .9375rem; color: var(--soft); }
+  @media (hover: hover) {
+    .tools li:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px rgba(150, 110, 255, .24);
+    }
+  }
+
+  /* Menu */
+  .menu { list-style: none; max-width: 680px; margin: 24px auto 0; padding: 8px 24px; }
+  .menu li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 16px 0;
+  }
+  .menu li + li { border-top: 1px solid var(--edge); }
+  .menu h3 span { margin-inline-end: 8px; color: var(--accent); }
+  .menu button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: rgba(195, 166, 255, .12);
+    color: var(--ink);
+    font: inherit;
+    font-size: .9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .menu button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .menu button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+  .menu output { grid-column: 1 / -1; color: var(--soft); }
+  .menu output:empty { display: none; }
+  .menu output.done { color: var(--ink); }
+  .menu output.error { color: #ffb3c7; }
+  @media (hover: hover) {
+    .menu button:not([aria-disabled="true"]):hover { background: rgba(195, 166, 255, .24); }
+  }
+
+  /* Fill mode is backwards only, so hover transforms work afterwards */
+  .rise { animation: rise .7s ease-out backwards; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes drift { to { transform: translate(4rem, 3rem); } }
+
+  @media (max-width: 720px) {
+    .page { padding: 40px 16px 48px; }
+    .about { padding: 24px; }
+    .tools { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise, .sky i { animation: none; }
+    .tools li { transition: none; }
+    .tools li:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i></div>
+
+<div class="page">
+  <header class="rise">
+    <div class="avatar">
+      <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+        <path d="M80 50V36" stroke="#d9d2ff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="80" cy="32" r="6" fill="#ff9fd2"/>
+        <rect x="33" y="68" width="10" height="22" rx="5" fill="#a993f5"/>
+        <rect x="117" y="68" width="10" height="22" rx="5" fill="#a993f5"/>
+        <rect x="42" y="50" width="76" height="58" rx="20" fill="#f1eeff"/>
+        <rect x="51" y="60" width="58" height="38" rx="14" fill="#1a1650"/>
+        <circle cx="68" cy="75" r="6" fill="#6fe3ff"/>
+        <circle cx="92" cy="75" r="6" fill="#6fe3ff"/>
+        <path d="M71 87q9 6 18 0" stroke="#6fe3ff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M57 131v-5a12 12 0 0 1 12-12h22a12 12 0 0 1 12 12v5z" fill="#d9d2ff"/>
+        <circle cx="80" cy="123" r="4" fill="#8a63f0"/>
+      </svg>
+    </div>
+    <h1><span>הסוכן שלי</span></h1>
+    <p class="who">הילה · ניהול טכנולוגיה</p>
+  </header>
+
+  <main>
+    <section class="about card rise" style="--d:.12s">
+      <h2>מה הסוכן יעשה</h2>
+      <p>הסוכן יעזור לקבל החלטות טכנולוגיות: הוא יעקוב אחרי טכנולוגיות חדשות, ישווה בין פתרונות וספקים לפי עלות, סיכון והתאמה לארגון, ויסכם את הממצאים בהמלצה קצרה וברורה.</p>
+      <p>הוא גם יעקוב אחרי התקדמות של פרויקטים ויתריע כשלוח הזמנים או התקציב בסכנה. ההחלטה הסופית תישאר תמיד בידי אדם.</p>
+    </section>
+
+    <section>
+      <h2 class="tools-title rise" style="--d:.24s">שלושה כלים שהוא יצטרך</h2>
+      <ul class="tools">
+        <li class="card rise" style="--d:.32s">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+          <h3>חיפוש באינטרנט</h3>
+          <p>מידע עדכני על טכנולוגיות, ספקים ומחירים, עם קישור למקור.</p>
+        </li>
+        <li class="card rise" style="--d:.4s">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></svg>
+          <h3>ניתוח גיליונות נתונים</h3>
+          <p>קריאת תקציבים והצעות מחיר והשוואת עלויות בין חלופות.</p>
+        </li>
+        <li class="card rise" style="--d:.48s">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.5 1.5L7.5 4.5M3 12l1.5 1.5 3-3M3 18l1.5 1.5 3-3"/></svg>
+          <h3>מערכת ניהול פרויקטים</h3>
+          <p>קריאת משימות, מועדים ואחראים, כדי לזהות עיכובים מוקדם.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="tools-title rise" style="--d:.56s">תפריט המסעדה</h2>
+      <ul class="menu card rise" style="--d:.64s">
+        <li data-dish="1">
+          <h3 id="dish-1"><span>1.</span>שקשוקה</h3>
+          <button type="button" aria-describedby="dish-1">יש בזה אגוזים?</button>
+          <output></output>
+        </li>
+        <li data-dish="2">
+          <h3 id="dish-2"><span>2.</span>סלט סלק</h3>
+          <button type="button" aria-describedby="dish-2">יש בזה אגוזים?</button>
+          <output></output>
+        </li>
+        <li data-dish="3">
+          <h3 id="dish-3"><span>3.</span>בקלאווה</h3>
+          <button type="button" aria-describedby="dish-3">יש בזה אגוזים?</button>
+          <output></output>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script>
+  const CHEF_URL = "https://chef-kitchen.hilaabay123.workers.dev/";
+
+  for (const item of document.querySelectorAll(".menu li")) {
+    const button = item.querySelector("button");
+    const output = item.querySelector("output");
+
+    const show = (text, state) => {
+      output.textContent = text;
+      output.className = state;
+    };
+
+    button.addEventListener("click", async () => {
+      if (button.getAttribute("aria-disabled") === "true") return;
+      button.setAttribute("aria-disabled", "true");
+      show("רגע, שואלים את השף…", "loading");
+
+      // Give up after 10 seconds so the row never stays stuck on loading
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 10000);
+      try {
+        const response = await fetch(CHEF_URL + "?dish=" + item.dataset.dish, { signal: abort.signal });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (!data.answer) throw new Error("No answer in response");
+        show(data.answer, "done");
+      } catch (error) {
+        console.error(error);
+        show("לא הצלחנו לקבל תשובה מהשף. נסו שוב.", "error");
+      } finally {
+        clearTimeout(timer);
+        button.removeAttribute("aria-disabled");
+      }
+    });
+  }
+</script>
+</body>
+</html>
